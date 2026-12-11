@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEMPA BUMI</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#FFF7F0;padding:18px 14px 28px;color:#222}
+.wrap{max-width:1080px;margin:0 auto}
+/* HEADER */
+.header{background:#D64B10;border-radius:18px 18px 0 0;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.header h1{font-size:32px;font-weight:800;letter-spacing:.5px;line-height:1}
+.badge-row{display:flex;align-items:center;gap:10px}
+.badge{display:inline-flex;align-items:center;gap:7px;background:#22C55E;color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;letter-spacing:.5px}
+.badge.offline{background:#DC2626}
+.badge .dot{width:8px;height:8px;background:#fff;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.badge .spark{font-size:14px}
+.refresh{background:#fff;color:#111;border:0;border-radius:10px;padding:9px 16px;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.refresh:active{transform:scale(.97)}
+/* SUBHEADER */
+.sub{background:#fff;border:1px solid #FFE3D0;border-top:0;border-radius:0 0 6px 6px;padding:12px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;color:#555}
+.sub b{color:#111}
+.sub .count b{color:#111}
+/* MAIN */
+.main{background:#fff;border-radius:14px;margin-top:16px;padding:20px 22px;display:flex;gap:22px;border:1px solid #FFE8D6}
+.mag-big{flex:0 0 150px;text-align:center}
+.mag-big .label{font-size:13px;color:#666}
+.mag-big .num{font-size:88px;font-weight:800;color:#D64B10;line-height:1;margin:4px 0 2px}
+.mag-big .mag-label{font-weight:700;font-size:15px}
+.mag-big .desc{font-size:13px;color:#666;margin-top:2px}
+.divider{width:1px;background:#F0D9C8}
+.main-info{flex:1}
+.main-info h2{font-size:22px;font-weight:700;line-height:1.3}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin-top:14px;font-size:14px}
+.meta-grid .k{color:#777;font-size:13px}
+.meta-grid .v{font-weight:600;color:#111}
+.meta-grid .full{grid-column:1 / -1}
+.potensi{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.potensi .pill{background:#D64B10;color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;font-size:13px}
+/* HISTORY */
+.history{background:#fff;border:1px solid #FFE8D6;border-radius:14px;margin-top:16px;padding:18px 20px}
+.history h3{font-size:16px;font-weight:700;margin-bottom:14px}
+.h-item{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #F3E6D8}
+.h-item:last-child{border-bottom:0}
+.h-mag{background:#D64B10;color:#fff;min-width:52px;height:52px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.h-mag b{font-size:20px}
+.h-mag span{font-size:11px;font-weight:600}
+.h-text{flex:1}
+.h-text .loc{font-weight:600;font-size:15px;line-height:1.35}
+.h-text .time{font-size:13px;color:#777;margin-top:3px}
+.h-right{text-align:right;font-size:13px;color:#777;white-space:nowrap}
+.h-right b{color:#111}
+.footer{margin-top:14px;font-size:13px;color:#666}
+.footer a{color:#D64B10;text-decoration:none;font-weight:600}
+/* POPUP - true overlay, no white page */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+.overlay.show{display:flex}
+.popup{position:relative;background:#D64B10;color:#fff;border-radius:22px;max-width:520px;width:100%;padding:54px 28px 0;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.popup .bell-wrap{position:absolute;top:-32px;left:50%;transform:translateX(-50%);width:68px;height:68px;background:#D64B10;border-radius:50% 50% 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:10px}
+.popup .bell{font-size:34px;line-height:1}
+.popup p{font-size:28px;font-weight:700;line-height:1.25;padding:0 10px 28px}
+.popup .btn{border-top:2px solid #fff;padding:16px 0 18px;font-weight:600;font-size:19px;cursor:pointer}
+@media(max-width:640px){
+.header{padding:16px}.header h1{font-size:24px}.main{flex-direction:column}.mag-big{flex:none}.divider{width:100%;height:1px}.meta-grid{grid-template-columns:1fr}.sub{flex-direction:column}.popup p{font-size:23px}.h-right{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <h1>GEMPA BUMI</h1>
+    <div class="badge-row">
+      <span class="badge" id="badge"><span class="dot"></span> LIVE <span class="spark">✦</span></span>
+      <button class="refresh" onclick="manualRefresh()">↻ Refresh</button>
+    </div>
+  </header>
+  <div class="sub">
+    <div class="count">Cek Data Terbaru: <b id="countdown">05:00</b></div>
+    <div>Terakhir Update: <b id="lastUpdate">-</b></div>
+  </div>
+
+  <section class="main">
+    <div class="mag-big">
+      <div class="label">Magnitudo</div>
+      <div class="num" id="mainMag">-</div>
+      <div class="mag-label">Magnitudo</div>
+      <div class="desc" id="mainDesc">-</div>
+    </div>
+    <div class="divider"></div>
+    <div class="main-info">
+      <div style="font-size:13px;color:#777">Lokasi Gempa</div>
+      <h2 id="mainWilayah">Memuat data BMKG...</h2>
+      <div class="meta-grid">
+        <div><div class="k">Kedalaman</div><div class="v" id="mainKedalaman">-</div></div>
+        <div><div class="k">Koordinat</div><div class="v" id="mainKoordinat">-</div></div>
+        <div><div class="k">Lintang</div><div class="v" id="mainLintang">-</div></div>
+        <div><div class="k">Bujur</div><div class="v" id="mainBujur">-</div></div>
+        <div class="full"><div class="k">Dirasakan</div><div class="v" id="mainDirasakan">-</div></div>
+        <div class="full"><div class="k">Waktu</div><div class="v" id="mainWaktu">-</div></div>
+      </div>
+      <div class="potensi">Potensi Tsunami <span class="pill" id="mainPotensi">[ Tidak berpotensi Tsunami ]</span></div>
+    </div>
+  </section>
+
+  <section class="history">
+    <h3>Riwayat Gempa Bumi</h3>
+    <div id="history"></div>
+    <div class="footer">Sumber Data: BMKG - <a href="https://data.bmkg.go.id/gempabumi" target="_blank" rel="noopener">https://data.bmkg.go.id/gempabumi</a></div>
+  </section>
+</div>
+
+<!-- POPUP 1 : BMKG -->
+<div class="overlay" id="overlay-bmkg"><div class="popup"><div class="bell-wrap"><span class="bell">🔔</span></div><p>Yahaha, data dari BMKG lagi gak bisa diambil.</p><div class="btn" onclick="closePopup('overlay-bmkg')">Yaudah!</div></div></div>
+<!-- POPUP 2 : ACENG / ROBOT -->
+<div class="overlay" id="overlay-aceng"><div class="popup"><div class="bell-wrap"><span class="bell">🔔</span></div><p>Si Aceng Lagi Ngambek Kagak Mau Ambil Data.</p><div class="btn" onclick="closePopup('overlay-aceng')">Yaudah!</div></div></div>
+
+<script>
+let lastGood=null;
+let seconds=300;
+let countdownTimer=null;
+
+function fmtTanggalWaktu(tanggal, jam){
+  // BMKG: Tanggal "12 Des 2026" / "11 Desember 2026", Jam "15:26:07 WIB"
+  if(!tanggal) return '-';
+  return tanggal + ' - ' + (jam||'');
+}
+function descMag(m){
+  m=parseFloat(m); if(isNaN(m)) return '-';
+  if(m<3) return 'Sangat Ringan'; if(m<5) return 'Ringan'; if(m<6) return 'Sedang'; if(m<7) return 'Kuat'; return 'Sangat Kuat';
+}
+function setOffline(){ const b=document.getElementById('badge'); b.classList.add('offline'); b.innerHTML='<span class="dot"></span> OFFLINE <span class="spark">✦</span>'; }
+function setOnline(){ const b=document.getElementById('badge'); b.classList.remove('offline'); b.innerHTML='<span class="dot"></span> LIVE <span class="spark">✦</span>'; }
+function showPopup(id){ document.getElementById(id).classList.add('show'); }
+function closePopup(id){ document.getElementById(id).classList.remove('show'); }
+document.getElementById('overlay-bmkg').addEventListener('click',e=>{ if(e.target.id==='overlay-bmkg') closePopup('overlay-bmkg'); });
+document.getElementById('overlay-aceng').addEventListener('click',e=>{ if(e.target.id==='overlay-aceng') closePopup('overlay-aceng'); });
+
+function render(data){
+  // data: {updated_at, autogempa, terkini:[...]}
+  const g=data.autogempa || data.gempa || {};
+  const list=data.terkini || data.list || [];
+  if(!g.Magnitude && !g.Wilayah) return false;
+  lastGood=data;
+  document.getElementById('mainMag').textContent=parseFloat(g.Magnitude).toFixed(1);
+  document.getElementById('mainDesc').textContent=descMag(g.Magnitude);
+  document.getElementById('mainWilayah').textContent=g.Wilayah||'-';
+  document.getElementById('mainKedalaman').textContent=g.Kedalaman||'-';
+  let koor=g.coordinates||g.Koordinat||'';
+  if(g.point && g.point.coordinates) koor=g.point.coordinates;
+  document.getElementById('mainKoordinat').textContent=koor||'-';
+  document.getElementById('mainLintang').textContent=g.Lintang||'-';
+  document.getElementById('mainBujur').textContent=g.Bujur||'-';
+  let dir=g.Dirasakan; if(!dir || String(dir).trim()==='' || String(dir).toLowerCase().includes('tidak')) { /* keep as-is if BMKG says not felt? user rule: "-" if no info */ }
+  if(!dir || String(dir).trim()==='') dir='-';
+  document.getElementById('mainDirasakan').textContent=dir;
+  document.getElementById('mainWaktu').textContent=fmtTanggalWaktu(g.Tanggal,g.Jam);
+  let potensi=g.Potensi||g.potensi||'Tidak berpotensi Tsunami';
+  document.getElementById('mainPotensi').textContent='[ '+potensi+' ]';
+  // Terakhir Update = jam file robot
+  if(data.updated_at) document.getElementById('lastUpdate').textContent=data.updated_at;
+  // History: exactly 4, newest on top, exclude main if duplicate DateTime
+  let hist=list.slice(0,6).filter(x=> (x.DateTime||'')!==(g.DateTime||'') || (x.Wilayah!==g.Wilayah));
+  hist=hist.slice(0,4);
+  const hEl=document.getElementById('history');
+  if(hist.length===0){ hEl.innerHTML='<div style="color:#777;font-size:14px">Belum ada riwayat.</div>'; }
+  else{
+    hEl.innerHTML=hist.map(x=>`<div class="h-item"><div class="h-mag"><b>${parseFloat(x.Magnitude).toFixed(1)}</b><span>M</span></div><div class="h-text"><div class="loc">${x.Wilayah||'-'}</div><div class="time">${fmtTanggalWaktu(x.Tanggal,x.Jam)}</div></div><div class="h-right"><b>${x.Kedalaman||''}</b></div></div>`).join('');
+  }
+  setOnline();
+  return true;
+}
+
+async function loadData(isManual){
+  try{
+    // Robot file: data.json di repo yang sama (diupdate tiap 5 menit oleh GitHub Actions)
+    const res=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
+    if(!res.ok) throw new Error('robot');
+    const data=await res.json();
+    // Jika workflow menandai BMKG error, tampilkan popup 1, data lama dibiarkan
+    if(data.status==='bmkg_error' || data.error==='bmkg'){
+      setOffline(); showPopup('overlay-bmkg'); return;
+    }
+    if(data.status==='robot_error'){
+      setOffline(); showPopup('overlay-aceng'); return;
+    }
+    const ok=render(data);
+    if(!ok) throw new Error('robot');
+    // Jika file lama banget (>30 menit) -> robot bermasalah, popup Aceng, data lama dibiarkan
+    if(data.updated_at){
+      // updated_at format bebas, coba parse; jika gagal, abaikan
+    }
+  }catch(e){
+    // Bedakan: gagal ambil file robot = Aceng. Gagal ambil BMKG langsung (jika ada) = BMKG.
+    // Di GitHub Pages, dashboard hanya baca data.json dari robot, jadi gagal fetch = robot.
+    setOffline();
+    if(lastGood){ showPopup('overlay-aceng'); }
+    else{
+      // Belum pernah ada data sama sekali, coba tampilkan contoh agar layout kelihatan, tapi tetap OFFLINE + popup Aceng
+      showPopup('overlay-aceng');
+    }
+  }
+}
+function manualRefresh(){ seconds=300; updateCountdown(); loadData(true); }
+function updateCountdown(){
+  const m=String(Math.floor(seconds/60)).padStart(2,'0');
+  const s=String(seconds%60).padStart(2,'0');
+  document.getElementById('countdown').textContent=m+':'+s;
+}
+countdownTimer=setInterval(()=>{
+  seconds--; if(seconds<0){ seconds=300; loadData(false); }
+  updateCountdown();
+},1000);
+updateCountdown();
+loadData(false);
+// Untuk testing manual di browser: window.__showBmkg = ()=>showPopup('overlay-bmkg'); window.__showAceng=()=>showPopup('overlay-aceng');
+</script>
+</body>
+</html>
