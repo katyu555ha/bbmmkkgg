@@ -1,25 +1,65 @@
 name: Update Gempa BMKG
+
 on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download BMKG JSON
+      - name: Ambil data BMKG dan bikin data.json
         run: |
-          mkdir -p data
-          curl -sL https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json -o data/autogempa.json
-          curl -sL https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json -o data/gempaterkini.json
-          curl -sL https://data.bmkg.go.id/DataMKG/TEWS/gempadirasakan.json -o data/gempadirasakan.json
-      - name: Commit jika ada perubahan
+          python3 - << 'PY'
+          import urllib.request, xml.etree.ElementTree as ET, json, datetime
+          def get_xml(url):
+              req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return ET.fromstring(r.read())
+          def gempa_to_dict(g):
+              d={}
+              for child in g:
+                  if child.tag=='point':
+                      coord = child.find('coordinates')
+                      if coord is not None:
+                          d['coordinates']=coord.text.strip() if coord.text else ''
+                  else:
+                      d[child.tag]=child.text.strip() if child.text else ''
+              return d
+          try:
+              auto = get_xml('https://data.bmkg.go.id/DataMKG/TEWS/autogempa.xml')
+              autogempa = gempa_to_dict(auto.find('gempa'))
+              status='ok'
+          except Exception as e:
+              print('BMKG autogempa gagal:', e)
+              autogempa={}
+              status='bmkg_error'
+          try:
+              terkini_xml = get_xml('https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.xml')
+              terkini=[gempa_to_dict(g) for g in terkini_xml.findall('gempa')]
+          except Exception as e:
+              print('BMKG terkini gagal:', e)
+              terkini=[]
+              if status=='ok':
+                  status='bmkg_error'
+          # Jam file robot update, WIB
+          now_wib = datetime.datetime.utcnow() + datetime.timedelta(hours=7)
+          # Format: 11 Desember 2026 - 20.48 WIB (sesuai gambar lu)
+          bulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']
+          updated = f"{now_wib.day:02d} {bulan[now_wib.month-1]} {now_wib.year} - {now_wib.strftime('%H.%M')} WIB"
+          out={'updated_at':updated,'status':status,'autogempa':autogempa,'terkini':terkini}
+          open('data.json','w',encoding='utf-8').write(json.dumps(out, ensure_ascii=False, indent=2))
+          print('status',status,'autogempa',autogempa.get('Magnitude'),'terkini',len(terkini))
+          PY
+      - name: Simpan data.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/
-          git diff --cached --quiet || git commit -m "auto: update gempa BMKG"
+          git add data.json
+          git diff --cached --quiet || git commit -m "Update data gempa"
           git push
