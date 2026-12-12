@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEMPA BUMI</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#fff;color:#111}
+.header{background:#D64B10;padding:18px 36px 20px;display:flex;justify-content:space-between;align-items:center;color:#fff;min-height:104px}
+.header h1{font-size:52px;font-weight:800;letter-spacing:.5px;line-height:1.1}
+.header-right{text-align:right}
+.top-row{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:7px;background:#22C55E;color:#fff;font-weight:600;font-size:14px;padding:7px 18px;border-radius:999px;line-height:1.2}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.8)}}
+.badge.offline{background:#DC2626}
+.badge .dot{width:9px;height:9px;background:#fff;border-radius:50%;animation:blink 1.2s infinite}
+.refresh{background:#fff;color:#111;border:0;border-radius:999px;padding:7px 18px;font-weight:600;font-size:14px;cursor:pointer;line-height:1.2}
+.header-meta{margin-top:10px;font-size:14px;line-height:1.6;color:#fff}
+.wrap{max-width:none;width:100%;margin:22px 0 0;padding:0 36px}
+.main-grid{display:grid;grid-template-columns:220px 1fr;gap:14px}
+.mag-box{background:#F3F4F6;border-radius:14px;display:flex;align-items:center;justify-content:center;min-height:340px}
+.mag-box span{font-size:96px;font-weight:800;color:#D64B10;line-height:1}
+.right-col{display:flex;flex-direction:column;gap:14px}
+.box{background:#F3F4F6;border-radius:12px;padding:14px 16px;text-align:center}
+.box .label{font-size:16px;color:#111}
+.box .value{font-size:18px;font-weight:700;color:#111;line-height:1.4;margin-top:2px}
+.box.lokasi .value{color:#D64B10}
+.four{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box.potensi{background:#D64B10;color:#fff}
+.box.potensi .label{color:#fff}
+.box.potensi .value{color:#fff;font-size:19px}
+.history{max-width:none;width:100%;margin:36px 0 0;padding:0 36px 24px}
+.h-row{display:grid;grid-template-columns:180px 1fr;gap:14px;margin-bottom:12px}
+.h-mag{background:#D64B10;border-radius:12px;color:#fff;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:20px 10px}
+.h-info{background:#F3F4F6;border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;justify-content:center}
+.h-loc{color:#D64B10;font-size:16px;font-weight:700;line-height:1.4}
+.h-time{color:#111;font-size:15px;margin-top:3px}
+.footer{margin-top:18px;text-align:center;font-size:14px;color:#111}
+.footer b{color:#111}
+.footer a{color:#2563EB;text-decoration:underline}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+.overlay.show{display:flex}
+.popup{position:relative;background:#D64B10;color:#fff;border-radius:22px;max-width:520px;width:100%;padding:54px 28px 0;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.popup .bell-wrap{position:absolute;top:-32px;left:50%;transform:translateX(-50%);width:68px;height:68px;background:#D64B10;border-radius:50% 50% 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:10px}
+.popup .bell{font-size:34px;line-height:1}
+.popup p{font-size:28px;font-weight:700;line-height:1.25;padding:0 10px 28px}
+.popup .btn{border-top:2px solid #fff;padding:16px 0 18px;font-weight:600;font-size:19px;cursor:pointer}
+@media(max-width:760px){
+.wrap{padding:0 16px}.history{padding:0 16px 20px}
+.header{padding:16px}.header h1{font-size:34px}.main-grid{grid-template-columns:1fr}.mag-box{min-height:180px}.four{grid-template-columns:1fr 1fr}.bottom-row{grid-template-columns:1fr}.h-row{grid-template-columns:120px 1fr}.h-mag{font-size:19px}.header-meta{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <h1>GEMPA BUMI</h1>
+  <div class="header-right">
+    <div class="top-row"><span class="badge" id="badge"><span class="dot"></span> LIVE</span><button class="refresh" onclick="manualRefresh()">Refresh</button></div>
+    <div class="header-meta"><div>Cek Data Terbaru: <span id="countdown">04:38</span></div><div>Terakhir Update: <span id="lastUpdate">-</span></div></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="main-grid">
+    <div class="mag-box"><span id="mainMag">-</span></div>
+    <div class="right-col">
+      <div class="box lokasi"><div class="label">Lokasi Gempa</div><div class="value" id="mainWilayah">-</div></div>
+      <div class="four">
+        <div class="box"><div class="label">Kedalaman</div><div class="value" id="mainKedalaman">-</div></div>
+        <div class="box"><div class="label">Koordinat</div><div class="value" id="mainKoordinat">-</div></div>
+        <div class="box"><div class="label">Lintang</div><div class="value" id="mainLintang">-</div></div>
+        <div class="box"><div class="label">Bujur</div><div class="value" id="mainBujur">-</div></div>
+      </div>
+      <div class="box"><div class="label">Dirasakan</div><div class="value" id="mainDirasakan">-</div></div>
+      <div class="bottom-row">
+        <div class="box"><div class="label">Waktu</div><div class="value" id="mainWaktu">-</div></div>
+        <div class="box potensi"><div class="label">Potensi Tsunami</div><div class="value" id="mainPotensi">Status Potensi Tsunami</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="history">
+  <div id="history"></div>
+  <div class="footer"><b>Sumber Data:</b> Badan Meteorologi, Klimatologi, dan Geofisika (BMKG) - <a href="https://data.bmkg.go.id/gempabumi" target="_blank" rel="noopener">https://data.bmkg.go.id/gempabumi</a></div>
+</section>
+
+<div class="overlay" id="overlay-bmkg"><div class="popup"><div class="bell-wrap"><span class="bell">🔔</span></div><p>Yahaha, data dari BMKG lagi gak bisa diambil.</p><div class="btn" onclick="closePopup('overlay-bmkg')">Yaudah!</div></div></div>
+<div class="overlay" id="overlay-aceng"><div class="popup"><div class="bell-wrap"><span class="bell">🔔</span></div><p>Si Aceng Lagi Ngambek Kagak Mau Ambil Data.</p><div class="btn" onclick="closePopup('overlay-aceng')">Yaudah!</div></div></div>
+
+<script>
+let seconds=278;
+const BULAN={'Jan':'Januari','Feb':'Februari','Mar':'Maret','Apr':'April','Mei':'Mei','Jun':'Juni','Jul':'Juli','Agu':'Agustus','Sep':'September','Okt':'Oktober','Nov':'November','Des':'Desember','Januari':'Januari','Februari':'Februari','Maret':'Maret','April':'April','Juni':'Juni','Juli':'Juli','Agustus':'Agustus','September':'September','Oktober':'Oktober','November':'November','Desember':'Desember'};
+function fmtTanggal(tanggal){
+  if(!tanggal) return '-';
+  const parts=String(tanggal).trim().split(/\s+/);
+  if(parts.length>=3){ const d=parts[0]; const m=BULAN[parts[1]]||parts[1]; const y=parts[2]; return d+' '+m+' '+y; }
+  return tanggal;
+}
+function fmtWaktu(tanggal,jam){ return fmtTanggal(tanggal)+' - '+(jam||''); }
+function setOffline(){ const b=document.getElementById('badge'); b.classList.add('offline'); b.innerHTML='<span class="dot"></span> OFFLINE'; }
+function setOnline(){ const b=document.getElementById('badge'); b.classList.remove('offline'); b.innerHTML='<span class="dot"></span> LIVE'; }
+function showPopup(id){ document.getElementById(id).classList.add('show'); }
+function closePopup(id){ document.getElementById(id).classList.remove('show'); }
+document.getElementById('overlay-bmkg').addEventListener('click',e=>{ if(e.target.id==='overlay-bmkg') closePopup('overlay-bmkg'); });
+document.getElementById('overlay-aceng').addEventListener('click',e=>{ if(e.target.id==='overlay-aceng') closePopup('overlay-aceng'); });
+function render(g, list, lastUpdateText){
+  if(!g||!g.Magnitude) return false;
+  document.getElementById('mainMag').textContent=parseFloat(g.Magnitude).toFixed(1);
+  document.getElementById('mainWilayah').textContent=g.Wilayah||'-';
+  document.getElementById('mainKedalaman').textContent=g.Kedalaman||'-';
+  const latNum=parseFloat(String(g.Lintang||'').replace(/[^0-9.\-]/g,''));
+  const lonNum=parseFloat(String(g.Bujur||'').replace(/[^0-9.\-]/g,''));
+  document.getElementById('mainKoordinat').textContent=(!isNaN(latNum)&&!isNaN(lonNum)) ? latNum.toFixed(2)+','+lonNum.toFixed(2) : '-';
+  document.getElementById('mainLintang').textContent=g.Lintang||'-';
+  document.getElementById('mainBujur').textContent=g.Bujur||'-';
+  let dir=g.Dirasakan; if(!dir||String(dir).trim()==='') dir='-';
+  document.getElementById('mainDirasakan').textContent=dir;
+  document.getElementById('mainWaktu').textContent=fmtWaktu(g.Tanggal,g.Jam);
+  const potensi=g.Potensi||'Tidak berpotensi tsunami';
+  document.getElementById('mainPotensi').textContent=potensi;
+  if(lastUpdateText) document.getElementById('lastUpdate').textContent=lastUpdateText;
+  // Riwayat HARUS 2, terbaru di atas, gabung terkini + dirasakan
+  let extra=window.__dirasakanList||[];
+  let comb=[...(list||[]),...extra];
+  let seen=new Set(); let uniq=[];
+  for(const x of comb){ const k=(x.DateTime||'')+'|'+(x.Wilayah||''); if(seen.has(k)) continue; seen.add(k); uniq.push(x); }
+  uniq.sort((a,b)=>String(b.DateTime||'').localeCompare(String(a.DateTime||'')));
+  let hist=uniq.filter(x=>(x.DateTime||'')!==(g.DateTime||'')||x.Wilayah!==g.Wilayah).slice(0,2);
+  const hEl=document.getElementById('history');
+  if(hist.length===0){ hEl.innerHTML=''; }
+  else{
+    hEl.innerHTML=hist.map(x=>`<div class="h-row"><div class="h-mag">M ${parseFloat(x.Magnitude).toFixed(1)}</div><div class="h-info"><div class="h-loc">${x.Wilayah||'-'}</div><div class="h-time">${fmtWaktu(x.Tanggal,x.Jam)}</div></div></div>`).join('');
+  }
+  setOnline(); return true;
+}
+async function loadData(){
+  try{
+    const t=Date.now();
+    const r1=await fetch('data/autogempa.json?t='+t,{cache:'no-store'});
+    if(!r1.ok) throw new Error('robot');
+    const j1=await r1.json();
+    const g=j1.Infogempa?.gempa || j1.gempa || {};
+    if(!g.Magnitude) throw new Error('bmkg');
+    let list=[];
+    try{ const r2=await fetch('data/gempaterkini.json?t='+t,{cache:'no-store'}); if(r2.ok){ const j2=await r2.json(); let a=j2.Infogempa?.gempa||j2.gempa||[]; if(!Array.isArray(a)) a=[a]; list=a; } }catch(e){}
+    try{ const r3=await fetch('data/gempadirasakan.json?t='+t,{cache:'no-store'}); if(r3.ok){ const j3=await r3.json(); let a3=j3.Infogempa?.gempa||j3.gempa||[]; if(!Array.isArray(a3)) a3=[a3]; window.__dirasakanList=a3; } }catch(e){}
+    let lastUpdate='-';
+    const lm=r1.headers.get('last-modified');
+    if(lm){
+      try{
+        const d=new Date(lm);
+        const p=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d);
+        const get=ty=>p.find(x=>x.type===ty)?.value||'';
+        lastUpdate=`${get('day')} ${get('month')} ${get('year')} - ${get('hour')}.${get('minute')} WIB`;
+      }catch(e){}
+    } else {
+      try{
+        const d=new Date();
+        const p=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d);
+        const get=ty=>p.find(x=>x.type===ty)?.value||'';
+        lastUpdate=`${get('day')} ${get('month')} ${get('year')} - ${get('hour')}.${get('minute')} WIB`;
+      }catch(e){}
+    }
+    render(g,list,lastUpdate);
+  }catch(e){
+    setOffline();
+    if(e.message==='bmkg') showPopup('overlay-bmkg'); else showPopup('overlay-aceng');
+  }
+}
+function manualRefresh(){ seconds=300; updateCountdown(); loadData(); }
+function updateCountdown(){ const m=String(Math.floor(seconds/60)).padStart(2,'0'); const s=String(seconds%60).padStart(2,'0'); document.getElementById('countdown').textContent=m+':'+s; }
+setInterval(()=>{ seconds--; if(seconds<=0){ seconds=300; loadData(); } updateCountdown(); },1000);
+updateCountdown(); loadData();
+</script>
+</body>
+</html>
